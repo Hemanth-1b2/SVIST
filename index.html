@@ -1,0 +1,676 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hover-scale {
+            transition: transform 0.3s ease;
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.05);
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+        
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            top: -2px;
+            right: -2px;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-graduation-cap text-2xl"></i>
+                    <span class="text-xl font-bold">SVIST Attendance System</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <button onclick="showSection('home')" class="hover:text-purple-200 transition">Home</button>
+                    <button onclick="showSection('student')" class="hover:text-purple-200 transition">Student Portal</button>
+                    <button onclick="showSection('teacher')" class="hover:text-purple-200 transition">Teacher Portal</button>
+                    <button onclick="showSection('admin')" class="hover:text-purple-200 transition">Admin Portal</button>
+                </div>
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-white">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2">
+                <button onclick="showSection('home'); toggleMobileMenu()" class="block py-2 hover:text-purple-200 transition">Home</button>
+                <button onclick="showSection('student'); toggleMobileMenu()" class="block py-2 hover:text-purple-200 transition">Student Portal</button>
+                <button onclick="showSection('teacher'); toggleMobileMenu()" class="block py-2 hover:text-purple-200 transition">Teacher Portal</button>
+                <button onclick="showSection('admin'); toggleMobileMenu()" class="block py-2 hover:text-purple-200 transition">Admin Portal</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="container mx-auto px-4 py-8 fade-in">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Welcome to SVIST Attendance System</h1>
+            <p class="text-xl text-gray-600">Streamline attendance management for students, teachers, and administrators</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="bg-white rounded-xl p-6 card-shadow hover-scale">
+                <div class="text-purple-600 text-4xl mb-4 text-center">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h3 class="text-xl font-bold text-center mb-2">Student Portal</h3>
+                <p class="text-gray-600 text-center">Check your attendance, view profile, and receive alerts</p>
+                <button onclick="showSection('student')" class="mt-4 w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                    Access Student Portal
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 card-shadow hover-scale">
+                <div class="text-purple-600 text-4xl mb-4 text-center">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h3 class="text-xl font-bold text-center mb-2">Teacher Portal</h3>
+                <p class="text-gray-600 text-center">Mark attendance, generate reports, and track student progress</p>
+                <button onclick="showSection('teacher')" class="mt-4 w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                    Access Teacher Portal
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 card-shadow hover-scale">
+                <div class="text-purple-600 text-4xl mb-4 text-center">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h3 class="text-xl font-bold text-center mb-2">Admin Portal</h3>
+                <p class="text-gray-600 text-center">Manage users, generate reports, and system administration</p>
+                <button onclick="showSection('admin')" class="mt-4 w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                    Access Admin Portal
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-8 card-shadow">
+            <h2 class="text-2xl font-bold text-center mb-6">System Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-map-marker-alt text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">GPS Tracking</h4>
+                        <p class="text-gray-600">Teacher location verification during attendance marking</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-file-pdf text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">PDF Reports</h4>
+                        <p class="text-gray-600">Export attendance reports in PDF format</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-bell text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">Email Alerts</h4>
+                        <p class="text-gray-600">Automatic notifications for low attendance</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-user-circle text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">Student Profiles</h4>
+                        <p class="text-gray-600">Individual student profiles with attendance history</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-chart-line text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">Analytics Dashboard</h4>
+                        <p class="text-gray-600">Visual attendance statistics and trends</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-mobile-alt text-purple-600 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold">Mobile Responsive</h4>
+                        <p class="text-gray-600">Access from any device, anywhere</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Student Section -->
+    <section id="student" class="container mx-auto px-4 py-8 hidden">
+        <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+            <h2 class="text-2xl font-bold mb-6">Student Portal</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Student Profile -->
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Your Profile</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-gray-600">Name:</p>
+                            <p class="font-medium">Hemanth</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Register Number:</p>
+                            <p class="font-medium">SVIT2021001</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Branch:</p>
+                            <p class="font-medium">Computer Science Engineering</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Current Semester:</p>
+                            <p class="font-medium">7th Semester</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Email:</p>
+                            <p class="font-medium">hemanth@svit.edu.in</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Attendance Overview -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-bold mb-4">Attendance Overview</h3>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-green-600">85%</p>
+                                <p class="text-gray-600">Overall Attendance</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-blue-600">12</p>
+                                <p class="text-gray-600">Classes Attended</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-yellow-600">2</p>
+                                <p class="text-gray-600">Absent Days</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-3">Subject-wise Attendance</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>Data Structures</span>
+                                        <span>90%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div class="bg-green-600 h-2.5 rounded-full" style="width: 90%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>Algorithms</span>
+                                        <span>85%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div class="bg-blue-600 h-2.5 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>Database Systems</span>
+                                        <span>80%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div class="bg-yellow-600 h-2.5 rounded-full" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notifications -->
+            <div class="mt-8">
+                <h3 class="text-xl font-bold mb-4">Notifications</h3>
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-yellow-700">
+                                <strong>Low Attendance Alert:</strong> Your attendance in Database Systems is below 75%. Please attend more classes to avoid academic consequences.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teacher Section -->
+    <section id="teacher" class="container mx-auto px-4 py-8 hidden">
+        <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+            <h2 class="text-2xl font-bold mb-6">Teacher Portal</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Teacher Profile -->
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Your Profile</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-gray-600">Name:</p>
+                            <p class="font-medium">Dr. Rajesh Kumar</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Branch:</p>
+                            <p class="font-medium">Computer Science Engineering</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Qualification:</p>
+                            <p class="font-medium">Ph.D. in Computer Science</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Experience:</p>
+                            <p class="font-medium">15 years</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Email:</p>
+                            <p class="font-medium">rajesh@svit.edu.in</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Attendance Marking -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-bold mb-4">Mark Attendance</h3>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Subject</label>
+                                <select class="w-full p-2 border rounded-lg">
+                                    <option>Data Structures</option>
+                                    <option>Algorithms</option>
+                                    <option>Database Systems</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Date</label>
+                                <input type="date" class="w-full p-2 border rounded-lg" value="2023-11-15">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-3">Student List</h4>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="py-2 px-4 text-left">Name</th>
+                                            <th class="py-2 px-4 text-left">Register Number</th>
+                                            <th class="py-2 px-4 text-left">Status</th>
+                                            <th class="py-2 px-4 text-left">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="py-2 px-4">Hemanth</td>
+                                            <td class="py-2 px-4">SVIT2021001</td>
+                                            <td class="py-2 px-4">
+                                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded">Present</span>
+                                            </td>
+                                            <td class="py-2 px-4">
+                                                <button onclick="toggleAttendance(this)" class="text-blue-600 hover:text-blue-800">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-4">Suresh</td>
+                                            <td class="py-2 px-4">SVIT2021002</td>
+                                            <td class="py-2 px-4">
+                                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded">Absent</span>
+                                            </td>
+                                            <td class="py-2 px-4">
+                                                <button onclick="toggleAttendance(this)" class="text-red-600 hover:text-red-800">
+                                                    <i class="fas fa-times-circle"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-4">Priya</td>
+                                            <td class="py-2 px-4">SVIT2021003</td>
+                                            <td class="py-2 px-4">
+                                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded">Present</span>
+                                            </td>
+                                            <td class="py-2 px-4">
+                                                <button onclick="toggleAttendance(this)" class="text-blue-600 hover:text-blue-800">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button id="gpsCheck" onclick="checkGPSLocation()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                                <i class="fas fa-map-marker-alt mr-2"></i>Verify Location
+                            </button>
+                            <button onclick="submitAttendance()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                                Submit Attendance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports -->
+            <div class="mt-8">
+                <h3 class="text-xl font-bold mb-4">Attendance Reports</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="exportToPDF('daily')" class="bg-white border border-purple-600 text-purple-600 px-4 py-2 rounded-lg hover:bg-purple-50 transition">
+                        <i class="fas fa-file-pdf mr-2"></i>Daily Report
+                    </button>
+                    <button onclick="exportToPDF('weekly')" class="bg-white border border-purple-600 text-purple-600 px-4 py-2 rounded-lg hover:bg-purple-50 transition">
+                        <i class="fas fa-file-pdf mr-2"></i>Weekly Report
+                    </button>
+                    <button onclick="exportToPDF('monthly')" class="bg-white border border-purple-600 text-purple-600 px-4 py-2 rounded-lg hover:bg-purple-50 transition">
+                        <i class="fas fa-file-pdf mr-2"></i>Monthly Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Section -->
+    <section id="admin" class="container mx-auto px-4 py-8 hidden">
+        <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+            <h2 class="text-2xl font-bold mb-6">Admin Portal</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Admin Profile -->
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Admin Profile</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-gray-600">Admin ID:</p>
+                            <p class="font-medium">admin_svit</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Name:</p>
+                            <p class="font-medium">Dr. Anil Kumar</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Role:</p>
+                            <p class="font-medium">System Administrator</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Department:</p>
+                            <p class="font-medium">IT Department</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dashboard -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-bold mb-4">Dashboard</h3>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-purple-600">245</p>
+                                <p class="text-gray-600">Total Students</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-blue-600">18</p>
+                                <p class="text-gray-600">Total Teachers</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 text-center card-shadow">
+                                <p class="text-3xl font-bold text-green-600">92%</p>
+                                <p class="text-gray-600">Overall Attendance</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-3">Recent Activity</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-white rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="bg-green-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-user-check text-green-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">Attendance Marked</p>
+                                            <p class="text-sm text-gray-600">Dr. Rajesh Kumar - Data Structures</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-500">10:30 AM</p>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-white rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-user-plus text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">New Student Added</p>
+                                            <p class="text-sm text-gray-600">Ravi Kumar - CSE</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-500">Yesterday</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Management Tools -->
+            <div class="mt-8">
+                <h3 class="text-xl font-bold mb-4">Management Tools</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="showSection('student')" class="bg-white border border-purple-600 text-purple-600 px-4 py-3 rounded-lg hover:bg-purple-50 transition flex flex-col items-center">
+                        <i class="fas fa-users text-2xl mb-2"></i>
+                        <span>Manage Students</span>
+                    </button>
+                    <button onclick="showSection('teacher')" class="bg-white border border-purple-600 text-purple-600 px-4 py-3 rounded-lg hover:bg-purple-50 transition flex flex-col items-center">
+                        <i class="fas fa-chalkboard-teacher text-2xl mb-2"></i>
+                        <span>Manage Teachers</span>
+                    </button>
+                    <button onclick="exportToPDF('all')" class="bg-white border border-purple-600 text-purple-600 px-4 py-3 rounded-lg hover:bg-purple-50 transition flex flex-col items-center">
+                        <i class="fas fa-file-pdf text-2xl mb-2"></i>
+                        <span>Export All Reports</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="fixed bottom-4 right-4 bg-white rounded-lg shadow-lg p-4 hidden transform transition-all duration-300">
+        <div class="flex items-center">
+            <div id="toastIcon" class="mr-3 text-xl"></div>
+            <div>
+                <p id="toastMessage" class="font-medium"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('fade-in');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Attendance Toggle
+        function toggleAttendance(button) {
+            const row = button.closest('tr');
+            const statusCell = row.querySelector('td:nth-child(3) span');
+            
+            if (statusCell.textContent === 'Present') {
+                statusCell.textContent = 'Absent';
+                statusCell.className = 'bg-red-100 text-red-800 px-2 py-1 rounded';
+                button.innerHTML = '<i class="fas fa-times-circle"></i>';
+                button.className = 'text-red-600 hover:text-red-800';
+            } else {
+                statusCell.textContent = 'Present';
+                statusCell.className = 'bg-green-100 text-green-800 px-2 py-1 rounded';
+                button.innerHTML = '<i class="fas fa-check-circle"></i>';
+                button.className = 'text-blue-600 hover:text-blue-800';
+            }
+        }
+
+        // GPS Location Check
+        function checkGPSLocation() {
+            const gpsButton = document.getElementById('gpsCheck');
+            gpsButton.disabled = true;
+            gpsButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Checking Location...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        // Simulate location check (in real app, would verify against college coordinates)
+                        if (lat > 16.5 && lat < 17.0 && lon > 80.0 && lon < 80.5) {
+                            showToast('Location verified successfully!', 'success');
+                            gpsButton.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Location Verified';
+                            gpsButton.classList.add('bg-green-600');
+                        } else {
+                            showToast('Location verification failed. Please be on college premises.', 'error');
+                            gpsButton.innerHTML = '<i class="fas fa-times-circle mr-2"></i>Location Not Verified';
+                            gpsButton.classList.add('bg-red-600');
+                        }
+                    },
+                    function(error) {
+                        showToast('Unable to retrieve your location. Please enable location services.', 'error');
+                        gpsButton.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>Location Error';
+                        gpsButton.classList.add('bg-yellow-600');
+                    }
+                );
+            } else {
+                showToast('Geolocation is not supported by your browser.', 'error');
+                gpsButton.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>Not Supported';
+                gpsButton.classList.add('bg-yellow-600');
+            }
+        }
+
+        // Submit Attendance
+        function submitAttendance() {
+            showToast('Attendance submitted successfully!', 'success');
+        }
+
+        // Export to PDF
+        function exportToPDF(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(20);
+            doc.text('SIST Attendance Report', 14, 15);
+            
+            doc.setFontSize(12);
+            doc.text(`Report Type: ${type.charAt(0).toUpperCase() + type.slice(1)}`, 14, 30);
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 14, 40);
+            
+            if (type === 'daily') {
+                doc.text('Students Present: 24', 14, 50);
+                doc.text('Students Absent: 3', 14, 60);
+            } else if (type === 'weekly') {
+                doc.text('Total Classes Conducted: 15', 14, 50);
+                doc.text('Average Attendance: 87%', 14, 60);
+            } else if (type === 'monthly') {
+                doc.text('Total Students: 245', 14, 50);
+                doc.text('Overall Attendance: 92%', 14, 60);
+            } else if (type === 'all') {
+                doc.text('Total Students: 245', 14, 50);
+                doc.text('Total Teachers: 18', 14, 60);
+                doc.text('Overall Attendance: 92%', 14, 70);
+            }
+            
+            doc.save(`attendance_report_${type}_${new Date().toISOString().slice(0,10)}.pdf`);
+            showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} report exported successfully!`, 'success');
+        }
+
+        // Show Notification Toast
+        function showToast(message, type) {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'mr-3 text-xl text-green-600';
+                toastIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                toastIcon.className = 'mr-3 text-xl text-red-600';
+                toastIcon.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+            }
+            
+            toast.classList.remove('hidden');
+            toast.classList.add('translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
+```
